@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900" role="img" aria-label="卡片收纳卡片封面">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#fbf8f1"/>
+      <stop offset="1" stop-color="#eee5d7"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf9"/>
+      <stop offset="1" stop-color="#f5eee3"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#537d96" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#537d96" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#67523d" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#paper)"/>
+  <circle cx="300" cy="350" r="255" fill="url(#glow)"/>
+  <g stroke="#dcd4c4" stroke-width="1" opacity="0.5">
+    <path d="M0 150h600M0 750h600"/>
+    <path d="M70 0v900M530 0v900"/>
+  </g>
+
+  <g font-family="'Cascadia Mono','SF Mono',Consolas,monospace" font-size="13" fill="#8a857a" letter-spacing="2.4">
+    <text x="56" y="86">HANA V2 APP</text>
+  </g>
+  <line x1="56" y1="106" x2="150" y2="106" stroke="#537d96" stroke-width="2"/>
+
+  <g transform="translate(300 342)">
+    <g transform="translate(-18 -18) rotate(-8)" opacity="0.62">
+      <rect x="-132" y="-176" width="264" height="352" rx="30" fill="#ded5c6" stroke="#c8bdab"/>
+    </g>
+    <g transform="translate(18 10) rotate(7)" opacity="0.72">
+      <rect x="-132" y="-176" width="264" height="352" rx="30" fill="#e8e0d2" stroke="#cdc2b0"/>
+    </g>
+    <g filter="url(#soft-shadow)">
+      <rect x="-142" y="-188" width="284" height="376" rx="32" fill="url(#card)" stroke="#d9cfbf"/>
+      <rect x="-105" y="-146" width="210" height="16" rx="8" fill="#ece5d8"/>
+      <rect x="-105" y="-112" width="134" height="10" rx="5" fill="#efe9dd"/>
+      <g transform="translate(-105 -54)">
+        <rect x="0" y="0" width="54" height="54" rx="13" fill="#ffffff" stroke="#8b8376" stroke-width="2"/>
+        <rect x="12" y="12" width="11" height="11" rx="2.5" fill="none" stroke="#537d96" stroke-width="2.4"/>
+        <rect x="31" y="12" width="11" height="11" rx="2.5" fill="none" stroke="#537d96" stroke-width="2.4"/>
+        <rect x="12" y="31" width="11" height="11" rx="2.5" fill="none" stroke="#537d96" stroke-width="2.4"/>
+        <rect x="31" y="31" width="11" height="11" rx="2.5" fill="none" stroke="#537d96" stroke-width="2.4"/>
+        <circle cx="66" cy="17" r="4" fill="#d6ccbc"/>
+        <circle cx="66" cy="32" r="4" fill="#d6ccbc"/>
+        <circle cx="66" cy="47" r="4" fill="#d6ccbc"/>
+      </g>
+      <g transform="translate(-105 48)">
+        <rect x="0" y="0" width="142" height="9" rx="4.5" fill="#e9e1d4"/>
+        <rect x="0" y="22" width="196" height="9" rx="4.5" fill="#ede6da"/>
+        <rect x="0" y="44" width="168" height="9" rx="4.5" fill="#ede6da"/>
+        <rect x="0" y="78" width="76" height="28" rx="14" fill="#537d96" opacity="0.14"/>
+        <rect x="14" y="88" width="48" height="8" rx="4" fill="#537d96" opacity="0.65"/>
+      </g>
+    </g>
+  </g>
+
+  <g text-anchor="middle" font-family="'Segoe UI','PingFang SC','Microsoft YaHei UI','Microsoft YaHei',system-ui,sans-serif">
+    <text x="300" y="574" font-size="58" font-weight="600" fill="#272621" letter-spacing="4">卡片收纳</text>
+    <text x="300" y="618" font-size="19" fill="#6d685e">像手机应用一样，把卡片收进小组</text>
+  </g>
+
+  <g transform="translate(300 690)" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei UI',sans-serif" font-size="15" fill="#4a463d">
+    <g>
+      <rect x="-208" y="-24" width="128" height="42" rx="21" fill="#fffdf9" stroke="#e0d8c9"/>
+      <text x="-144" y="4">右键多选</text>
+    </g>
+    <g>
+      <rect x="-64" y="-24" width="128" height="42" rx="21" fill="#fffdf9" stroke="#e0d8c9"/>
+      <text x="0" y="4">合并成组</text>
+    </g>
+    <g>
+      <rect x="80" y="-24" width="128" height="42" rx="21" fill="#fffdf9" stroke="#e0d8c9"/>
+      <text x="144" y="4">自定义封面</text>
+    </g>
+  </g>
+
+  <g font-family="'Cascadia Mono','SF Mono',Consolas,monospace" font-size="12.5" fill="#9a9488" text-anchor="middle">
+    <text x="300" y="812">分类折叠 · 卡片组 · 自定义图标</text>
+  </g>
+  <g transform="translate(300 848)" text-anchor="middle">
+    <circle cx="-84" cy="0" r="4" fill="#537d96"/>
+    <text x="-70" y="4" font-family="'Segoe UI','Microsoft YaHei UI',sans-serif" font-size="13" fill="#7b766b">保留原生卡片</text>
+    <circle cx="34" cy="0" r="4" fill="#c9c2b4"/>
+    <text x="48" y="4" font-family="'Segoe UI','Microsoft YaHei UI',sans-serif" font-size="13" fill="#7b766b">只改界面</text>
+  </g>
+</svg>

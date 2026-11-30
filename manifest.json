@@ -1,0 +1,36 @@
+{
+  "manifestVersion": 2,
+  "id": "hana-card-groups",
+  "name": "卡片收纳",
+  "version": "0.0.1",
+  "description": "给 Hana 卡片中心增加右侧多选成组、分类折叠与自定义组名、封面、图标。",
+  "hidden": false,
+  "entry": "index.js",
+  "icon": "assets/icon.svg",
+  "minAppVersion": "1.5.118-beta",
+  "capabilities": [
+    "app/process.spawn"
+  ],
+  "contributes": {
+    "settings": {
+      "title": "卡片收纳",
+      "ui": {
+        "route": "/card.html"
+      }
+    },
+    "cards": [
+      {
+        "id": "manager",
+        "title": "卡片收纳",
+        "description": "折叠分类、多选成组，并检查卡片中心增强状态。",
+        "route": "/card.html",
+        "face": { "image": "assets/cover.svg" },
+        "cardForm": "framed",
+        "titleMode": "auto",
+        "realization": "card",
+        "detached": { "route": "/card.html" },
+        "detachedDefaultSize": { "width": 420, "height": 720 }
+      }
+    ]
+  }
+}

@@ -1,0 +1,186 @@
+/* 卡片收纳管理卡片：只写本 App 的业务结构，外壳与区块沿用 hana-card.css。 */
+
+.mark svg {
+  width: 18px;
+  height: 18px;
+}
+
+.head-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--vi-border);
+}
+
+.meta-line .row-note {
+  flex: 1 1 150px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-line .button {
+  margin-left: auto;
+}
+
+.group-list {
+  display: flex;
+  max-height: 260px;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.group-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 0;
+}
+
+.group-row + .group-row {
+  border-top: 1px dashed var(--vi-border);
+}
+
+.group-icon {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--vi-border);
+  border-radius: 9px;
+  color: var(--vi-text);
+  background: var(--vi-surface);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--vi-text) 8%, transparent);
+}
+
+.group-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.group-icon img {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.group-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.group-name {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-meta {
+  color: var(--vi-muted);
+  font-size: 10.5px;
+}
+
+.group-row .button {
+  flex: 0 0 auto;
+}
+
+.empty-state {
+  padding: 13px 11px;
+  border: 1px dashed var(--vi-border);
+  border-radius: 9px;
+  color: var(--vi-muted);
+  background: var(--vi-softer);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--vi-text);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.steps li > span {
+  display: inline-grid;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  place-items: center;
+  margin-top: 1px;
+  border: 1px solid var(--vi-border);
+  border-radius: 6px;
+  color: var(--vi-accent);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.steps p {
+  margin: 0;
+}
+
+.log {
+  max-height: 150px;
+  margin: 0;
+  padding: 9px 10px;
+  overflow: auto;
+  border: 1px solid var(--vi-border);
+  border-radius: 9px;
+  color: var(--vi-muted);
+  background: var(--vi-softer);
+  font-family: var(--vi-mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 380px) {
+  .group-list {
+    max-height: 220px;
+  }
+
+  .meta-line .button {
+    width: 100%;
+    margin-left: 0;
+  }
+}

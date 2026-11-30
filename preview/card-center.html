@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>卡片收纳 · 预览</title>
+    <style>
+      :root {
+        --text: #2e2924;
+        --text-light: #514a42;
+        --text-muted: #7a7268;
+        --border: #ddd5c9;
+        --border-l2: #d9d0c4;
+        --border-muted: #e6dfd4;
+        --bg: #f4efe6;
+        --bg-card: #fbf7ee;
+        --bg-layer-1: #fffdf8;
+        --bg-layer-2: #f7f2e9;
+        --accent: #537d96;
+        --accent-light: rgba(83, 125, 150, 0.1);
+        --green: #4a6b4a;
+        --danger: #8b2c1f;
+        --overlay-light: rgba(42, 34, 24, 0.06);
+        --overlay-subtle: rgba(42, 34, 24, 0.045);
+        --font-ui: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+        --font-serif: "Noto Serif SC", "Songti SC", serif;
+        --fs-caption: 12px;
+        --fs-hint: 11px;
+        --fs-ui: 13px;
+        --fs-body: 14px;
+        --radius-sm: 8px;
+        --radius-lg: 12px;
+        --corner-radius-scale: 1;
+        --space-2: 2px;
+        --space-4: 4px;
+        --space-8: 8px;
+        --space-12: 12px;
+        --space-16: 16px;
+        --shadow-stack-front: 0 8px 22px rgba(73, 60, 44, 0.14);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 28px;
+        color: var(--text);
+        background: var(--bg);
+        font-family: var(--font-ui);
+        font-size: 14px;
+      }
+      .demo-shell {
+        width: min(1200px, calc(100vw - 56px));
+        height: min(760px, calc(100vh - 56px));
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 286px minmax(0, 1fr);
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--bg-card);
+      }
+      .demo-note {
+        max-width: 1200px;
+        margin: 0 auto 12px;
+        color: var(--text-muted);
+        font-size: 12px;
+      }
+      .demo-note strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+      [data-card-center-manager-nav] {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 20px 14px 28px;
+        overflow: auto;
+        border-right: 1px solid var(--border);
+        background: var(--bg-card);
+      }
+      .demo-nav-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 8px 12px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .demo-nav-head span {
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 400;
+      }
+      [data-card-center-owner-group] {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .nav-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 34px;
+        padding: 0 9px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text-light);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+      }
+      .nav-row:hover {
+        background: var(--overlay-subtle);
+      }
+      .nav-row.selected {
+        background: var(--overlay-light);
+        color: var(--text);
+      }
+      .nav-dot {
+        width: 5px;
+        height: 5px;
+        flex: 0 0 5px;
+        border-radius: 50%;
+        background: var(--border);
+        opacity: 0.4;
+      }
+      .nav-icon {
+        display: inline-flex;
+        width: 20px;
+        height: 20px;
+        flex: 0 0 20px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        background: var(--bg-layer-2);
+        color: var(--text-muted);
+        font-size: 9px;
+      }
+      .nav-label {
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .nav-count {
+        flex: 0 0 auto;
+        color: var(--text-muted);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+      }
+      [data-card-center-owner-subrows] {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        padding-left: 16px;
+      }
+      [data-card-center-owner-subrows] .nav-row {
+        min-height: 31px;
+        color: var(--text-muted);
+      }
+      [data-card-center-manager-detail] {
+        min-width: 0;
+        overflow: hidden;
+        padding: 26px 28px;
+      }
+      .card-center-scroll {
+        height: 100%;
+        overflow: auto;
+        padding-right: 4px;
+      }
+      [data-card-center-grid] {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+        align-content: start;
+        gap: 22px 18px;
+      }
+      [data-card-center-overview-header] {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+        padding-bottom: 6px;
+      }
+      .cardCenterAppTitle {
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .cardCenterAppCount {
+        color: var(--text-muted);
+        font-size: 11px;
+      }
+      [data-card-center-owner="plugin"] {
+        --card-center-app-tile-width: 100%;
+      }
+      .cardCenterStackCell {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .cardCenterStack {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        margin-inline: auto;
+      }
+      .cardCenterStackLayer {
+        position: absolute;
+        inset: 0;
+        transform-origin: center;
+        transition: translate 0.22s ease, rotate 0.22s ease;
+      }
+      .cardCenterItemWrap {
+        position: relative;
+        min-width: 0;
+      }
+      .cardCenterTile {
+        position: relative;
+        display: block;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid rgba(78, 65, 48, 0.12);
+        border-radius: 14px;
+        background: var(--bg-layer-1);
+        box-shadow: var(--shadow-stack-front);
+        cursor: default;
+      }
+      .cardCenterStackLayer[data-stack-slot="1"] .cardCenterTile {
+        filter: saturate(0.92);
+      }
+      .cardCenterStackLayer[data-stack-slot="2"] .cardCenterTile {
+        filter: saturate(0.84);
+      }
+      .demo-card-art {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 5px;
+        padding: 13px;
+        color: var(--art-ink, #38453f);
+        background: var(--art-bg, #e8e3d9);
+      }
+      .demo-card-art small {
+        color: var(--art-muted, rgba(40, 44, 40, 0.62));
+        font-size: 9px;
+      }
+      .demo-card-art strong {
+        font-family: var(--font-serif);
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .demo-card-art .art-mark {
+        width: 28px;
+        height: 28px;
+        margin-bottom: auto;
+        border: 1px solid currentColor;
+        border-radius: 9px;
+        opacity: 0.38;
+      }
+      .cardCenterStackIcon {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        z-index: 20;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 2px;
+        border: 1px solid var(--border-muted);
+        border-radius: 10px;
+        background: var(--bg-card);
+        color: var(--text);
+        box-shadow: 0 4px 12px rgba(73, 60, 44, 0.12);
+        translate: -50% 30%;
+      }
+      .cardCenterStackIcon svg {
+        width: 18px;
+        height: 18px;
+      }
+      .cardCenterStackHit {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        padding: 0;
+        border: 0;
+        background: transparent;
+      }
+      .cardCenterStackLabel {
+        display: flex;
+        justify-content: center;
+        align-items: baseline;
+        gap: 4px;
+        min-width: 0;
+        margin-top: 12px;
+        color: var(--text-muted);
+        font-size: 12px;
+      }
+      .cardCenterStackName {
+        overflow: hidden;
+        color: var(--text);
+        font-weight: 500;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cardCenterStackCount {
+        flex: 0 0 auto;
+      }
+      .cardCenterTileCaption {
+        display: block;
+        overflow: hidden;
+        margin-top: 8px;
+        color: var(--text);
+        font-size: 12px;
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .demo-hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="demo-note"><strong>卡片收纳预览</strong> · 点左栏分类行折叠；右键任意卡片开始多选，再点顶部「合并」「移动」或「解散」。</p>
+    <div class="demo-shell">
+      <aside data-card-center-manager-nav>
+        <div class="demo-nav-head">卡片中心 <span>演示数据</span></div>
+        <div data-card-center-owner-group="plugin">
+          <button class="nav-row selected" type="button" aria-pressed="true">
+            <span class="nav-dot"></span>
+            <span class="nav-icon">⌘</span>
+            <span class="nav-label">应用</span>
+            <span class="nav-count">11</span>
+          </button>
+          <div data-card-center-owner-subrows="plugin">
+            <button class="nav-row" type="button"><span class="nav-dot"></span><span class="nav-icon">▦</span><span class="nav-label">内置</span><span class="nav-count">4</span></button>
+            <button class="nav-row" type="button"><span class="nav-dot"></span><span class="nav-icon">◷</span><span class="nav-label">任务计划</span><span class="nav-count">1</span></button>
+            <button class="nav-row" type="button"><span class="nav-dot"></span><span class="nav-icon">◉</span><span class="nav-label">语音输入</span><span class="nav-count">1</span></button>
+            <button class="nav-row" type="button"><span class="nav-dot"></span><span class="nav-icon">♪</span><span class="nav-label">语音朗读</span><span class="nav-count">1</span></button>
+            <button class="nav-row" type="button"><span class="nav-dot"></span><span class="nav-icon">↧</span><span class="nav-label">下载管理器</span><span class="nav-count">1</span></button>
+            <button class="nav-row" type="button"><span class="nav-dot"></span><span class="nav-icon">✧</span><span class="nav-label">配方工坊</span><span class="nav-count">1</span></button>
+            <button class="nav-row" type="button"><span class="nav-dot"></span><span class="nav-icon">▣</span><span class="nav-label">DSH 桥接器</span><span class="nav-count">2</span></button>
+          </div>
+        </div>
+        <div data-card-center-owner-group="mcp">
+          <button class="nav-row" type="button"><span class="nav-dot"></span><span class="nav-icon">⌁</span><span class="nav-label">MCP</span><span class="nav-count">6</span></button>
+          <div data-card-center-owner-subrows="mcp">
+            <button class="nav-row" type="button"><span class="nav-dot"></span><span class="nav-icon">⌁</span><span class="nav-label">magpie</span><span class="nav-count">6</span></button>
+          </div>
+        </div>
+        <div data-card-center-owner-group="web">
+          <button class="nav-row" type="button"><span class="nav-dot"></span><span class="nav-icon">◎</span><span class="nav-label">网页</span><span class="nav-count">0</span></button>
+        </div>
+      </aside>
+      <section data-card-center-manager-detail>
+        <div class="card-center-scroll">
+          <div data-card-center-grid data-card-center-owner="plugin">
+            <div data-card-center-overview-header>
+              <span class="cardCenterAppTitle">卡片中心</span>
+              <span class="cardCenterAppCount">5 个分组</span>
+            </div>
+            <div class="cardCenterStackCell" data-card-center-app-stack="hana:builtin">
+              <div class="cardCenterStack">
+                <div class="cardCenterStackLayer" data-stack-slot="0" style="z-index: 3">
+                  <button class="cardCenterTile" type="button" data-card-center-definition-id="builtin:parallel-chat" data-card-center-entity-id="builtin:parallel-chat" data-card-center-surface="card">
+                    <div class="demo-card-art" style="--art-bg:#e9e4d9;--art-ink:#48524d">
+                      <span class="art-mark"></span>
+                      <small>PARALLEL</small>
+                      <strong>平行聊天</strong>
+                    </div>
+                  </button>
+                </div>
+                <div class="cardCenterStackLayer" data-stack-slot="1" style="z-index: 2; translate: -4px 2px; rotate: -2deg">
+                  <button class="cardCenterTile" type="button" data-card-center-definition-id="builtin:standalone-terminal" data-card-center-entity-id="builtin:standalone-terminal" data-card-center-surface="card">
+                    <div class="demo-card-art" style="--art-bg:#dfe8dd;--art-ink:#405246">
+                      <span class="art-mark"></span>
+                      <small>TERMINAL</small>
+                      <strong>独立终端</strong>
+                    </div>
+                  </button>
+                </div>
+                <div class="cardCenterStackIcon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+                </div>
+                <button class="cardCenterStackHit" type="button" aria-label="内置，4 张卡"></button>
+              </div>
+              <span class="cardCenterStackLabel"><span class="cardCenterStackName">内置</span><span class="cardCenterStackCount">4</span></span>
+            </div>
+            <div class="cardCenterItemWrap" data-card-center-compact>
+              <button class="cardCenterTile" type="button" data-card-center-definition-id="plugin:plan" data-card-center-entity-id="plugin:plan" data-card-center-surface="card">
+                <div class="demo-card-art" style="--art-bg:#f0e8df;--art-ink:#5b5042">
+                  <span class="art-mark"></span>
+                  <small>PLAN</small>
+                  <strong>任务计划</strong>
+                </div>
+              </button>
+              <span class="cardCenterTileCaption" data-card-center-title>任务计划</span>
+            </div>
+            <div class="cardCenterItemWrap" data-card-center-compact>
+              <button class="cardCenterTile" type="button" data-card-center-definition-id="plugin:voice-input" data-card-center-entity-id="plugin:voice-input" data-card-center-surface="card">
+                <div class="demo-card-art" style="--art-bg:#dee9e4;--art-ink:#41554b">
+                  <span class="art-mark"></span>
+                  <small>VOICE</small>
+                  <strong>语音输入</strong>
+                </div>
+              </button>
+              <span class="cardCenterTileCaption" data-card-center-title>语音输入</span>
+            </div>
+            <div class="cardCenterItemWrap" data-card-center-compact>
+              <button class="cardCenterTile" type="button" data-card-center-definition-id="plugin:voice-reader" data-card-center-entity-id="plugin:voice-reader" data-card-center-surface="card">
+                <div class="demo-card-art" style="--art-bg:#eee5df;--art-ink:#56483f">
+                  <span class="art-mark"></span>
+                  <small>READER</small>
+                  <strong>语音朗读</strong>
+                </div>
+              </button>
+              <span class="cardCenterTileCaption" data-card-center-title>语音朗读</span>
+            </div>
+            <div class="cardCenterStackCell" data-card-center-app-stack="hana:dsh-bridge">
+              <div class="cardCenterStack">
+                <div class="cardCenterStackLayer" data-stack-slot="0" style="z-index: 2">
+                  <button class="cardCenterTile" type="button" data-card-center-definition-id="plugin:dsh-bridge:panel" data-card-center-entity-id="plugin:dsh-bridge:panel" data-card-center-surface="card">
+                    <div class="demo-card-art" style="--art-bg:#f4eee3;--art-ink:#564a3c">
+                      <span class="art-mark"></span>
+                      <small>BRIDGE</small>
+                      <strong>DSH 桥接器</strong>
+                    </div>
+                  </button>
+                </div>
+                <div class="cardCenterStackLayer" data-stack-slot="1" style="z-index: 1; translate: 4px 2px; rotate: 2deg">
+                  <button class="cardCenterTile" type="button" data-card-center-definition-id="plugin:dsh-bridge:settings" data-card-center-entity-id="plugin:dsh-bridge:settings" data-card-center-surface="card">
+                    <div class="demo-card-art" style="--art-bg:#e8e6de;--art-ink:#4c4d43">
+                      <span class="art-mark"></span>
+                      <small>SETTINGS</small>
+                      <strong>桥接设置</strong>
+                    </div>
+                  </button>
+                </div>
+                <div class="cardCenterStackIcon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 12h10M9 8l-3 4 3 4M15 8l3 4-3 4"/></svg>
+                </div>
+                <button class="cardCenterStackHit" type="button" aria-label="DSH 桥接器，2 张卡"></button>
+              </div>
+              <span class="cardCenterStackLabel"><span class="cardCenterStackName">DSH 桥接器</span><span class="cardCenterStackCount">2</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script defer src="../ui/hana-card-groups.ui.js"></script>
+  </body>
+</html>

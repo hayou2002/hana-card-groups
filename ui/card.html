@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>卡片收纳</title>
+    <link rel="stylesheet" href="./hana-card.css" />
+    <link rel="stylesheet" href="./card.css" />
+  </head>
+  <body>
+    <main class="card" aria-label="卡片收纳管理">
+      <header class="card-head">
+        <div class="identity">
+          <span class="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+              <rect x="3.6" y="3.6" width="7.1" height="7.1" rx="1.6" />
+              <rect x="13.3" y="3.6" width="7.1" height="7.1" rx="1.6" />
+              <rect x="3.6" y="13.3" width="7.1" height="7.1" rx="1.6" />
+              <rect x="13.3" y="13.3" width="7.1" height="7.1" rx="1.6" />
+            </svg>
+          </span>
+          <div class="identity-copy">
+            <div class="title-line">
+              <h1>卡片收纳</h1>
+              <span id="statusDot" class="status-dot" data-tone="idle" aria-hidden="true"></span>
+            </div>
+            <p id="summary" class="summary">正在检查增强状态…</p>
+          </div>
+        </div>
+        <button id="refreshBtn" class="refresh-button" type="button" aria-label="刷新状态">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.6 6" />
+            <path d="M20 5v6h-6" />
+          </svg>
+          刷新
+        </button>
+      </header>
+
+      <div class="card-scroll">
+        <p id="banner" class="banner" role="status" hidden></p>
+
+        <section class="block" aria-labelledby="patchTitle">
+          <div class="block-head">
+            <h2 id="patchTitle">增强状态</h2>
+            <span id="patchBadge" class="badge">检查中</span>
+          </div>
+          <div class="patch-row">
+            <div class="switch-copy">
+              <span class="row-title">卡片中心增强</span>
+              <span id="patchHint" class="row-note">正在检查当前渲染层…</span>
+            </div>
+            <div class="patch-actions">
+              <button id="installBtn" class="button primary small" type="button">安装增强</button>
+            </div>
+          </div>
+          <div class="meta-line">
+            <span id="rendererBadge" class="badge">渲染层</span>
+            <span id="rendererText" class="row-note">等待读取</span>
+            <button id="restoreBtn" class="button danger small" type="button" disabled>还原 Hana 原样</button>
+          </div>
+          <p class="hint">只向当前渲染层插入独立脚本，不改写 Hana 宿主。更新后点一次「修复 / 更新」即可恢复。</p>
+        </section>
+
+        <section class="block" aria-labelledby="groupsTitle">
+          <div class="block-head">
+            <h2 id="groupsTitle">卡片组</h2>
+            <div class="head-actions">
+              <span id="groupCountBadge" class="badge">读取中</span>
+              <button id="clearGroupsBtn" class="button danger small" type="button" disabled>全部解散</button>
+            </div>
+          </div>
+          <p id="groupsHint" class="hint"></p>
+          <div id="groupsEmpty" class="empty-state" hidden>
+            还没有卡片组。右键任意卡片开始多选，再点顶部「合并」。
+          </div>
+          <ul id="groupList" class="group-list" aria-label="已保存的卡片组"></ul>
+        </section>
+
+        <section class="block" aria-labelledby="stepsTitle">
+          <div class="block-head">
+            <h2 id="stepsTitle">操作方式</h2>
+            <span class="badge">右键多选</span>
+          </div>
+          <ol class="steps">
+            <li><span>1</span><p>点左侧分类行收起或展开；子项靠缩进表示层级。</p></li>
+            <li><span>2</span><p>右键任意卡片选择「多选」，继续单击卡片可增减选中项。</p></li>
+            <li><span>3</span><p>点上方「合并」创建组；「移动」并入已有组；「解散」拆开组。</p></li>
+            <li><span>4</span><p>右键卡片组可改名、更换封面或图标，也能恢复最新卡封面与默认图标。</p></li>
+            <li><span>5</span><p>需要新图标或封面时，对 Agent 说「用 hana-card-group-art 给这个组生成图标/封面」；默认优先 SVG。</p></li>
+          </ol>
+        </section>
+
+        <section class="block" aria-labelledby="logTitle">
+          <div class="block-head">
+            <h2 id="logTitle">操作日志</h2>
+            <button id="clearLogBtn" class="button ghost small" type="button">清空</button>
+          </div>
+          <pre id="log" class="log">等待操作…</pre>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./card.js"></script>
+  </body>
+</html>

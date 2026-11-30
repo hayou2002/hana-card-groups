@@ -1,0 +1,11 @@
+{
+  "name": "hana-card-groups",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Hana 原生卡片中心增强：分类折叠、右键多选成组、自定义组名/封面/图标，并提供管理卡片。",
+  "scripts": {
+    "test": "node --test test/group-model.test.mjs test/patch.test.mjs"
+  },
+  "license": "MIT"
+}
