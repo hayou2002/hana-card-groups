@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "0.0.1";
+  var VERSION = "0.0.1.5";
   var STORAGE_KEY = "hana-card-groups:v1";
   var GROUPS_ENDPOINT = "/api/apps/hana-card-groups/routes/groups";
   var UI_KEY = "__HANA_CARD_GROUPS_UI__";
@@ -714,6 +714,23 @@
     if (!tile) return null;
     var definitionId = tile.getAttribute("data-card-center-definition-id") || "";
     var entityId = tile.getAttribute("data-card-center-entity-id") || "";
+    var pluginId = (tile.getAttribute("data-card-center-plugin-id") || "").trim();
+    var pluginCardId = (tile.getAttribute("data-card-center-plugin-card-id") || "").trim();
+    var seedId = entityId || definitionId;
+    var pluginSurface = (tile.getAttribute("data-card-center-plugin-surface") || "").trim();
+    var surface =
+      (tile.getAttribute("data-card-center-surface") || "card").trim() || "card";
+    if (pluginId && pluginCardId) {
+      seedId = "plugin:" + pluginId + ":card:" + pluginCardId;
+    } else if (pluginId) {
+      seedId =
+        "plugin:" +
+        pluginId +
+        ":" +
+        (pluginSurface || (surface === "page" ? "page" : "widget"));
+    } else if (definitionId.indexOf("builtin:") === 0) {
+      seedId = definitionId.slice("builtin:".length);
+    }
     var titleNode = root.querySelector("[data-card-center-title]");
     var title = cleanText(
       (titleNode && titleNode.textContent) || tile.getAttribute("aria-label"),
@@ -726,9 +743,10 @@
       owner: owner,
       key: "item:" + owner + ":" + (entityId || definitionId),
       appId: tile.getAttribute("data-card-center-plugin-id") || null,
+      seedId: seedId,
       definitionId: definitionId,
       entityId: entityId,
-      surface: tile.getAttribute("data-card-center-surface") || "card",
+      surface: surface,
       title: title,
       count: 1,
     };
@@ -803,10 +821,10 @@
 [data-hcg-nav-icon="group"] svg{display:block;width:16px!important;height:16px!important}
 [data-hcg-nav-icon="group"] img{display:block;width:16px!important;height:16px!important;object-fit:cover;border-radius:4px}
 [data-hcg-nav-icon="group"] img{display:block;width:16px;height:16px;object-fit:cover;border-radius:4px}
-.hcg-group-cell{position:relative;display:flex;flex-direction:column;min-width:0}
+  .hcg-group-cell{position:relative;display:flex;flex-direction:column;min-width:0}
 .hcg-stack{position:relative;width:var(--card-center-app-tile-width,100%);margin-inline:auto;aspect-ratio:2/3}
 .hcg-stack[data-stack-hovered] .hcg-group-icon{translate:-50% calc(30% + 3px);scale:1.05}
-.hcg-layer{position:absolute;inset:0;transform-origin:center;transition:translate var(--duration-stack-spring,.56s) var(--ease-stack-spring,ease-out) calc(var(--duration-stack-stagger,35ms) * var(--stack-slot,0))}
+.hcg-layer{position:absolute;inset:0;transform-origin:center;transition:translate var(--duration-stack-spring,.56s) var(--ease-stack-spring,ease-out) calc(var(--duration-stack-stagger,35ms) * var(--stack-slot,0)),rotate var(--duration-stack-spring,.56s) var(--ease-stack-spring,ease-out) calc(var(--duration-stack-stagger,35ms) * var(--stack-slot,0))}
 .hcg-face{position:relative;display:block;width:100%;height:100%;overflow:hidden;pointer-events:none}
 .hcg-custom-face{background-color:var(--bg-layer-2,#f4efe6);background-position:center;background-repeat:no-repeat;background-size:cover}
 .hcg-face *{pointer-events:none!important;user-select:none!important}
@@ -815,7 +833,7 @@
 .hcg-group-icon img{display:block;width:28px;height:28px;object-fit:cover;border-radius:calc(var(--radius-card,10px) * var(--corner-radius-scale,1))}
 .hcg-group-icon svg{display:block;width:16px;height:16px}
 .hcg-group-icon.hcg-default-icon{background:var(--bg-card,#fff);color:var(--text);border:0;box-shadow:var(--shadow-stack-front,0 4px 12px rgba(0,0,0,.12))}
-.hcg-grid-icon{width:16px!important;height:16px!important;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linejoin:round}
+  .hcg-grid-icon{display:block;flex:none;width:16px!important;height:16px!important;stroke:currentColor;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .hcg-builtin-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;box-sizing:border-box;border:1px solid var(--border-muted,var(--border));border-radius:calc(var(--radius-card,10px) * var(--corner-radius-scale,1));corner-shape:squircle;background:var(--bg-card,#fff);color:var(--text)}
 .hcg-builtin-icon .hcg-grid-icon{width:16px!important;height:16px!important}
 .hcg-label{display:flex;justify-content:center;align-items:baseline;gap:var(--space-4,4px);min-width:0;margin-top:var(--space-12,12px);font-size:var(--fs-caption,12px);color:var(--text-muted)}
@@ -874,7 +892,7 @@
 .hcg-move-option:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .hcg-move-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:0 0 28px;border:1px solid var(--border-muted,var(--border));border-radius:8px;background:var(--bg-card,#fff);color:var(--text)}
 .hcg-move-icon img{width:20px;height:20px;object-fit:cover;border-radius:5px}
-.hcg-move-icon svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linejoin:round}
+  .hcg-move-icon svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .hcg-move-copy{display:flex;min-width:0;flex:1 1 auto;flex-direction:column;gap:1px}
 .hcg-move-name{overflow:hidden;font-size:12.5px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
 .hcg-move-meta{color:var(--text-muted);font-size:10.5px}
@@ -1015,7 +1033,7 @@
           option.setAttribute("data-hcg-move-group", group.id);
           var icon = document.createElement("span");
           icon.className = "hcg-move-icon";
-          icon.innerHTML = groupIconHtml(group);
+          icon.innerHTML = groupGlyphHtml(group, GRID_SVG);
           var copy = document.createElement("span");
           copy.className = "hcg-move-copy";
           var name = document.createElement("span");
@@ -1288,20 +1306,51 @@
   }
 
   var GRID_SVG =
-    '<svg class="hcg-grid-icon" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<rect x="3.6" y="3.6" width="7.1" height="7.1" rx="1.6"/>' +
-    '<rect x="13.3" y="3.6" width="7.1" height="7.1" rx="1.6"/>' +
-    '<rect x="3.6" y="13.3" width="7.1" height="7.1" rx="1.6"/>' +
-    '<rect x="13.3" y="13.3" width="7.1" height="7.1" rx="1.6"/>' +
+    '<svg class="hcg-grid-icon" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.8">' +
+    '<rect x="3" y="3" width="7" height="7" rx="1"/>' +
+    '<rect x="14" y="3" width="7" height="7" rx="1"/>' +
+    '<rect x="14" y="14" width="7" height="7" rx="1"/>' +
+    '<rect x="3" y="14" width="7" height="7" rx="1"/>' +
     "</svg>";
-  var DEFAULT_GROUP_ICON = '<span class="hcg-builtin-icon">' + GRID_SVG + "</span>";
+  function iconMarkupFromNode(node) {
+    if (!node) return "";
+    var svg = node.querySelector("svg");
+    if (svg) return svg.outerHTML;
+    var image = node.querySelector("img");
+    if (image) {
+      var src = image.getAttribute("src") || "";
+      if (!src) return "";
+      return '<img src="' + escapeHtml(src) + '" alt="">';
+    }
+    return "";
+  }
 
-  function groupIconHtml(group, navigation) {
+  function ownerIconHtml(owner) {
+    if (!owner) return "";
+    var nav = document.querySelector("[data-card-center-manager-nav]");
+    if (!nav) return "";
+    var groupNode = Array.prototype.find.call(
+      nav.querySelectorAll("[data-card-center-owner-group]"),
+      function (node) {
+        return node.getAttribute("data-card-center-owner-group") === owner;
+      },
+    );
+    var row = groupNode && groupNode.querySelector(":scope > button");
+    return iconMarkupFromNode(navLeadingNode(row));
+  }
+
+  function groupGlyphHtml(group, fallback) {
     if (group.icon && group.icon.mode === "custom" && group.icon.data) {
       return '<img src="' + escapeHtml(group.icon.data) + '" alt="">';
     }
-    if (navigation) return GRID_SVG;
-    return DEFAULT_GROUP_ICON;
+    return fallback || GRID_SVG;
+  }
+
+  function groupTileIconHtml(group) {
+    if (group.icon && group.icon.mode === "custom" && group.icon.data) {
+      return '<img src="' + escapeHtml(group.icon.data) + '" alt="">';
+    }
+    return '<span class="hcg-builtin-icon">' + GRID_SVG + "</span>";
   }
 
   function escapeHtml(value) {
@@ -1333,30 +1382,35 @@
   }
 
   function stackOffset(key, slot, total, hovered) {
-    if (total <= 1) return { x: 0, y: hovered ? -3 : 0 };
+    if (total <= 1) return { rotate: 0, x: 0, y: hovered ? -3 : 0 };
     var mess = 1;
     var spread = 0.3;
+    var randomRotate = stackSeed(key, "r");
     var randomX = stackSeed(key, "x");
     var randomY = stackSeed(key, "y");
     var top = slot === 0;
     var progress = slot / Math.max(total - 1, 1);
-    var x = top ? 0 : Math.round(randomX * (3 + 7 * mess));
-    if (!top && x === 0) x = randomX >= 0 ? 3 : -3;
-    var y = Math.round(-slot * 3 + randomY * (1 + 4 * mess));
+    var rotate = hovered ? randomRotate * (1.5 + 7 * mess) * (top ? 0.45 : 1) : 0;
+    var x = randomX * (2 + 9 * mess) * (top ? 0.3 : 1);
+    var y = -slot * 3 + randomY * (1 + 4 * mess);
     if (hovered) {
-      x += top
-        ? 0
-        : Math.round(Math.sign(randomX || 1) * (6 + 20 * spread) * progress);
-      y -= Math.round(4 + 6 * spread * progress);
+      rotate += (slot - (total - 1) / 2) * (4 + 10 * spread);
+      x += top ? 0 : Math.sign(randomX || 1) * (6 + 22 * spread) * progress;
+      y -= 4 + 6 * spread * progress;
+    } else {
+      x = Math.round(x);
+      y = Math.round(y);
     }
-    return { x: x, y: y };
+    return { rotate: rotate, x: x, y: y };
   }
 
   function positionStackLayers(entries, hovered) {
+    var total = entries.length;
     entries.forEach(function (entry, index) {
-      var offset = stackOffset(entry.key, index, entries.length, hovered);
+      var offset = stackOffset(entry.key, index, total, hovered);
       entry.el.style.translate = offset.x + "px " + offset.y + "px";
-      entry.el.style.zIndex = String(entries.length - index);
+      entry.el.style.rotate = offset.rotate + "deg";
+      entry.el.style.zIndex = String(total - index);
       entry.el.style.setProperty("--stack-slot", String(index));
     });
   }
@@ -1376,7 +1430,6 @@
   }
 
   function buildGroupTile(group, memberSources, grid) {
-    var latest = memberSources[memberSources.length - 1];
     var proto = findStackProto(grid);
     var cell = document.createElement("div");
     cell.className = "hcg-group-cell";
@@ -1391,9 +1444,10 @@
       stack.className += " " + proto.stack.className;
     }
     var customCover = group.cover && group.cover.mode === "custom" && group.cover.data;
-    var layerSources = [latest]
-      .concat(memberSources.slice(0, -1).reverse())
-      .slice(0, customCover ? STACK_LAYER_LIMIT - 1 : STACK_LAYER_LIMIT);
+    var layerSources = memberSources.slice(
+      0,
+      customCover ? STACK_LAYER_LIMIT - 1 : STACK_LAYER_LIMIT,
+    );
     var layerEntries = [];
     if (customCover) {
       var customLayer = document.createElement("div");
@@ -1424,7 +1478,7 @@
         el: layer,
         key:
           source.kind === "item"
-            ? source.entityId || source.key || String(index)
+            ? source.seedId || source.entityId || source.key || String(index)
             : source.kind === "stack"
               ? source.appId || source.key || String(index)
               : source.key || String(index),
@@ -1434,34 +1488,36 @@
       positionStackLayers(layerEntries, hovered);
     }
     updateStack(false);
-    stack.addEventListener("pointerenter", function () {
-      stack.setAttribute("data-stack-hovered", "");
-      updateStack(true);
-    });
-    stack.addEventListener("pointerleave", function () {
-      stack.removeAttribute("data-stack-hovered");
-      updateStack(false);
-    });
-    stack.addEventListener("focusin", function () {
-      stack.setAttribute("data-stack-hovered", "");
-      updateStack(true);
-    });
-    stack.addEventListener("focusout", function () {
-      stack.removeAttribute("data-stack-hovered");
-      updateStack(false);
-    });
     var icon = document.createElement("span");
     icon.className = "hcg-group-icon";
     if (proto && proto.icon) icon.className += " " + proto.icon.className;
     if (!group.icon || group.icon.mode !== "custom") icon.classList.add("hcg-default-icon");
     icon.setAttribute("aria-hidden", "true");
-    icon.innerHTML = groupIconHtml(group);
+    icon.innerHTML = groupTileIconHtml(group);
     stack.appendChild(icon);
     var hit = document.createElement("button");
     hit.type = "button";
     hit.className = "hcg-group-hit";
     hit.setAttribute("data-hcg-group-open", group.id);
     hit.setAttribute("aria-label", group.name + "，点击查看分组");
+    function setStackHovered(hovered) {
+      if (hovered) stack.setAttribute("data-stack-hovered", "");
+      else stack.removeAttribute("data-stack-hovered");
+      updateStack(hovered);
+    }
+    hit.addEventListener("pointerenter", function (event) {
+      if (event.pointerType === "touch") return;
+      setStackHovered(true);
+    });
+    hit.addEventListener("pointerleave", function () {
+      setStackHovered(false);
+    });
+    hit.addEventListener("focus", function () {
+      setStackHovered(true);
+    });
+    hit.addEventListener("blur", function () {
+      setStackHovered(false);
+    });
     stack.appendChild(hit);
     cell.appendChild(stack);
 
@@ -1663,10 +1719,7 @@
       icon.setAttribute("aria-hidden", "true");
       header.appendChild(icon);
     }
-    icon.innerHTML =
-      group.icon && group.icon.mode === "custom" && group.icon.data
-        ? '<img src="' + escapeHtml(group.icon.data) + '" alt="">'
-        : GRID_SVG;
+    icon.innerHTML = groupGlyphHtml(group, GRID_SVG);
 
     var name = header.querySelector(".hcg-group-view-name");
     if (!name) {
@@ -1964,8 +2017,10 @@
     if (!active) activeGroupId = null;
 
     var sourceByKey = Object.create(null);
-    sources.forEach(function (source) {
+    var sourceOrder = Object.create(null);
+    sources.forEach(function (source, sourceIndex) {
       sourceByKey[source.key] = source;
+      sourceOrder[source.key] = sourceIndex;
     });
 
     var groupedKeys = Object.create(null);
@@ -1985,6 +2040,9 @@
           return sourceByKey[member.key];
         })
         .filter(Boolean);
+      memberSources.sort(function (left, right) {
+        return sourceOrder[left.key] - sourceOrder[right.key];
+      });
       if (memberSources.length < 2) return;
       var tile = ensureGroupTile(group, memberSources, grid, existing);
       existing.delete(group.id);
@@ -2072,7 +2130,7 @@
         html: leading.innerHTML,
       });
     }
-    leading.innerHTML = groupIconHtml(group, true);
+    leading.innerHTML = groupGlyphHtml(group, GRID_SVG);
     leading.setAttribute("data-hcg-nav-icon", "group");
   }
 

@@ -1,3 +1,4 @@
+import math
 import os
 from pathlib import Path
 
@@ -6,6 +7,35 @@ from playwright.sync_api import sync_playwright
 
 OUTPUT_DIR = Path(__file__).resolve().parents[1] / "test-output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def hash_number(text):
+    value = 2166136261
+    for char in text:
+        value ^= ord(char)
+        value = (value * 16777619) & 0xFFFFFFFF
+    return value
+
+
+def stack_seed(key, salt):
+    return (hash_number(f"{key}#{salt}") % 10000) / 10000 * 2 - 1
+
+
+def native_stack_offset(key, slot, total):
+    mess = 1
+    spread = 0.3
+    random_rotate = stack_seed(key, "r")
+    random_x = stack_seed(key, "x")
+    random_y = stack_seed(key, "y")
+    top = slot == 0
+    progress = slot / max(total - 1, 1)
+    rotate = random_rotate * (1.5 + 7 * mess) * (0.45 if top else 1)
+    x = random_x * (2 + 9 * mess) * (0.3 if top else 1)
+    y = -slot * 3 + random_y * (1 + 4 * mess)
+    rotate += (slot - (total - 1) / 2) * (4 + 10 * spread)
+    x += 0 if top else math.copysign(1, random_x or 1) * (6 + 22 * spread) * progress
+    y -= 4 + 6 * spread * progress
+    return {"rotate": rotate, "x": x, "y": y}
 
 
 def main():
@@ -76,6 +106,15 @@ def main():
         assert group_nav_icon.locator("svg").count() == 1
         layers = page.locator("[data-hcg-group-tile] [data-stack-slot]")
         assert layers.count() == 2
+        rest = layers.evaluate_all(
+            "els => els.map(el => ({ rotate: el.style.rotate, translate: el.style.translate }))"
+        )
+        for entry in rest:
+            assert entry["rotate"] == "0deg"
+            x_text, y_text = entry["translate"].split()
+            assert x_text.endswith("px") and y_text.endswith("px")
+            assert float(x_text[:-2]).is_integer()
+            assert float(y_text[:-2]).is_integer()
         layer_style_before = layers.nth(1).get_attribute("style")
         page.locator("[data-hcg-group-tile] .hcg-group-hit").hover()
         page.wait_for_timeout(120)
@@ -170,6 +209,89 @@ def main():
         assert page.locator("[data-hcg-group-tile]").count() == 0
         assert subrows.locator("[data-hcg-nav-group]").count() == 0
         assert subrows.locator("[data-hcg-nav-hidden-by]").count() == 0
+
+        page.evaluate(
+            """
+            () => {
+              const grid = document.querySelector('[data-card-center-grid]');
+              const proto = grid.querySelector('.cardCenterItemWrap[data-card-center-compact]');
+              const defs = [
+                {
+                  definition: 'plugin:demo-page',
+                  entity: 'plugin-surface:demo-page:page',
+                  plugin: 'demo-page',
+                  pluginSurface: 'page',
+                  surface: 'page',
+                  title: '演示页面',
+                },
+                {
+                  definition: 'plugin:demo-widget',
+                  entity: 'plugin-surface:demo-widget:widget',
+                  plugin: 'demo-widget',
+                  pluginSurface: 'widget',
+                  surface: 'card',
+                  title: '演示侧栏',
+                },
+                {
+                  definition: 'plugin:demo-card',
+                  entity: 'plugin-card:demo-card:c1',
+                  plugin: 'demo-card',
+                  pluginCard: 'c1',
+                  surface: 'card',
+                  title: '演示卡片',
+                },
+              ];
+              for (const def of defs) {
+                const wrap = proto.cloneNode(true);
+                const button = wrap.querySelector('.cardCenterTile');
+                button.setAttribute('data-card-center-definition-id', def.definition);
+                button.setAttribute('data-card-center-entity-id', def.entity);
+                button.setAttribute('data-card-center-plugin-id', def.plugin);
+                button.setAttribute('data-card-center-surface', def.surface);
+                if (def.pluginSurface) {
+                  button.setAttribute('data-card-center-plugin-surface', def.pluginSurface);
+                } else {
+                  button.removeAttribute('data-card-center-plugin-surface');
+                }
+                if (def.pluginCard) {
+                  button.setAttribute('data-card-center-plugin-card-id', def.pluginCard);
+                } else {
+                  button.removeAttribute('data-card-center-plugin-card-id');
+                }
+                const title = wrap.querySelector('[data-card-center-title]');
+                if (title) title.textContent = def.title;
+                grid.appendChild(wrap);
+              }
+            }
+            """
+        )
+        page.wait_for_timeout(250)
+        page.locator('[data-card-center-definition-id="plugin:demo-page"]').click(button="right")
+        page.locator('.hcg-menu button', has_text="多选").click()
+        page.locator('[data-card-center-definition-id="plugin:demo-widget"]').click()
+        page.locator('[data-card-center-definition-id="plugin:demo-card"]').click()
+        page.locator('[data-hcg-selection-action="merge"]').click()
+        page.locator(".hcg-dialog-input").fill("插件种子")
+        page.locator(".hcg-dialog .hcg-button.primary").click()
+        page.wait_for_timeout(250)
+        seed_tiles = page.locator("[data-hcg-group-tile]").filter(has_text="插件种子")
+        assert seed_tiles.count() == 1
+        seed_tiles.locator(".hcg-group-hit").hover()
+        page.wait_for_timeout(700)
+        actual = seed_tiles.locator("[data-stack-slot]").evaluate_all(
+            "els => els.map(el => ({ rotate: parseFloat(el.style.rotate), translate: el.style.translate }))"
+        )
+        expected_keys = [
+            "plugin:demo-page:page",
+            "plugin:demo-widget:widget",
+            "plugin:demo-card:card:c1",
+        ]
+        for index, (entry, key) in enumerate(zip(actual, expected_keys)):
+            wanted = native_stack_offset(key, index, 3)
+            x_text, y_text = entry["translate"].split()
+            assert abs(entry["rotate"] - wanted["rotate"]) < 0.001
+            assert abs(float(x_text[:-2]) - wanted["x"]) < 0.001
+            assert abs(float(y_text[:-2]) - wanted["y"]) < 0.001
 
         page.screenshot(
             path=str(OUTPUT_DIR / "card-center-final-v2.png"),

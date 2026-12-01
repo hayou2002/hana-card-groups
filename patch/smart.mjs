@@ -9,7 +9,7 @@ import {
 
 export const SCRIPT_NAME = "hana-card-groups-ui.js";
 export const MARKER = "data-hana-card-groups-ui";
-export const SCRIPT_VERSION = "0.0.1";
+export const SCRIPT_VERSION = "0.0.1.5";
 const ENTRY_PREFIXES = ["main"];
 
 export function readInjectedVersion(html) {
