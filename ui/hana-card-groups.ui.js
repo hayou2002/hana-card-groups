@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "0.0.1.5";
+  var VERSION = "0.0.2";
   var STORAGE_KEY = "hana-card-groups:v1";
   var GROUPS_ENDPOINT = "/api/apps/hana-card-groups/routes/groups";
   var UI_KEY = "__HANA_CARD_GROUPS_UI__";
