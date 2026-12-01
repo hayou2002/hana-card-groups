@@ -76,7 +76,7 @@ manifest.json             Hana v2 清单与卡片声明
 patch/                    注入、还原、状态与管理卡技能安装
 vendor/hana-patch/        共用的渲染层注入组件
 ui/                       卡片中心增强脚本与管理卡
-skills/                   Agent 生成卡片组封面/图标的 Skill
+assets/skill/             Agent 生成卡片组封面/图标的 Skill（安装时复制到 HANA_HOME/skills）
 preview/                  本地静态预览页
 test/                     模型测试与 Playwright UI 测试
 assets/readme/            README hero 与界面预览

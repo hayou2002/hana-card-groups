@@ -118,7 +118,13 @@ export default defineApp(async (sdk) => {
     const appData = path.join(hanaHome, "app-data", "hana-card-groups");
     const stateFile = path.join(appData, "patch-state.json");
     const groupsFile = path.join(appData, "groups.json");
-    const skillSource = path.join(APP_DIR, "skills", "hana-card-group-art", "SKILL.md");
+    const skillSource = path.join(
+      APP_DIR,
+      "assets",
+      "skill",
+      "hana-card-group-art",
+      "SKILL.md",
+    );
     const skillTarget = path.join(hanaHome, "skills", "hana-card-group-art", "SKILL.md");
     try {
       fs.mkdirSync(appData, { recursive: true });
