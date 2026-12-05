@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { defineApp } from "./sdk/app-contract/server-client.js";
 import { SCRIPT_VERSION } from "./patch/smart.mjs";
+import { createGroupsStore } from "./lib/groups-store.mjs";
 
 export const name = "hana-card-groups";
 
@@ -163,31 +164,9 @@ export default defineApp(async (sdk) => {
       }
     };
 
-    const readGroups = () => {
-      try {
-        const parsed = JSON.parse(fs.readFileSync(groupsFile, "utf8"));
-        return {
-          version: Number.isFinite(parsed?.version) ? parsed.version : 0,
-          updatedAt: typeof parsed?.updatedAt === "string" ? parsed.updatedAt : "",
-          groups: Array.isArray(parsed?.groups) ? parsed.groups : [],
-        };
-      } catch {
-        return { version: 0, updatedAt: "", groups: [] };
-      }
-    };
-
-    const writeGroups = (groups) => {
-      const current = readGroups();
-      const next = {
-        version: current.version + 1,
-        updatedAt: new Date().toISOString(),
-        groups,
-      };
-      const temporary = `${groupsFile}.tmp-${process.pid}`;
-      fs.writeFileSync(temporary, `${JSON.stringify(next, null, 2)}\n`, "utf8");
-      fs.renameSync(temporary, groupsFile);
-      return next;
-    };
+    const groupsStore = createGroupsStore(groupsFile);
+    const readGroups = () => groupsStore.read();
+    const writeGroups = (groups, options) => groupsStore.write(groups, options);
 
     const installSkill = async () => {
       const run = await runNode(sdk, hanaHome, INSTALL_SKILL_SCRIPT, [
@@ -232,8 +211,25 @@ export default defineApp(async (sdk) => {
           return c.json({ ok: false, error: "groups must be an array" }, 400);
         }
         try {
-          return c.json({ ok: true, ...writeGroups(groups) });
+          return c.json({
+            ok: true,
+            ...writeGroups(groups, {
+              baseVersion: Number.isFinite(body?.baseVersion) ? body.baseVersion : null,
+              allowEmpty: body?.allowEmpty === true,
+            }),
+          });
         } catch (error) {
+          if (error && error.status === 409) {
+            return c.json(
+              {
+                ok: false,
+                conflict: true,
+                error: "version conflict",
+                ...error.current,
+              },
+              409,
+            );
+          }
           return c.json(
             { ok: false, error: error instanceof Error ? error.message : String(error) },
             500,

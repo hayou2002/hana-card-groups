@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "hana-card-groups",
   "name": "卡片收纳",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "给 Hana 卡片中心增加右侧多选成组、分类折叠与自定义组名、封面、图标。",
   "hidden": false,
   "entry": "index.js",

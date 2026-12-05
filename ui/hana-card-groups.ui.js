@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "0.0.3";
+  var VERSION = "0.0.4";
   var STORAGE_KEY = "hana-card-groups:v1";
   var GROUPS_ENDPOINT = "/api/apps/hana-card-groups/routes/groups";
   var UI_KEY = "__HANA_CARD_GROUPS_UI__";
@@ -476,6 +476,66 @@
     return false;
   }
 
+  function mergeGroupSets(localGroups, remoteGroups) {
+    var byId = Object.create(null);
+    var order = [];
+    function put(group) {
+      if (!group || typeof group !== "object" || !group.id) return;
+      var key = String(group.id);
+      var existing = byId[key];
+      if (!existing) {
+        byId[key] = group;
+        order.push(key);
+        return;
+      }
+      if ((Number(group.updatedAt) || 0) > (Number(existing.updatedAt) || 0)) {
+        byId[key] = group;
+      }
+    }
+    (Array.isArray(remoteGroups) ? remoteGroups : []).forEach(put);
+    (Array.isArray(localGroups) ? localGroups : []).forEach(put);
+    return order.map(function (key) {
+      return byId[key];
+    });
+  }
+
+  function createRenderGate(options) {
+    var settleMs = Math.max(0, Number(options && options.settleMs) || 4000);
+    var stableNeeded = Math.max(1, Number(options && options.stableNeeded) || 2);
+    var owners = Object.create(null);
+    return {
+      observe: function (owner, count, now) {
+        var at = Number.isFinite(now) ? now : Date.now();
+        var size = Math.max(0, Number(count) || 0);
+        var gate = owners[owner];
+        if (!gate) {
+          gate = owners[owner] = { max: size, stable: 0, since: at, settled: false };
+        }
+        if (size > gate.max) {
+          gate.max = size;
+          gate.stable = 0;
+          return false;
+        }
+        if (size < gate.max) {
+          gate.stable = 0;
+          return false;
+        }
+        gate.stable += 1;
+        if (!gate.settled && gate.stable >= stableNeeded && at - gate.since >= settleMs) {
+          gate.settled = true;
+        }
+        return gate.settled;
+      },
+      reset: function (owner) {
+        if (owner == null) owners = Object.create(null);
+        else delete owners[owner];
+      },
+      state: function (owner) {
+        return owners[owner] || null;
+      },
+    };
+  }
+
   var MODEL = {
     VERSION: VERSION,
     STORAGE_KEY: STORAGE_KEY,
@@ -492,6 +552,8 @@
     dissolveGroup: dissolveGroup,
     setGroupCover: setGroupCover,
     setGroupIcon: setGroupIcon,
+    mergeGroupSets: mergeGroupSets,
+    createRenderGate: createRenderGate,
     copy: clone,
   };
 
@@ -524,6 +586,7 @@
   var selectionMode = false;
   var selectedOwner = null;
   var selectedKeys = Object.create(null);
+  var renderGate = MODEL.createRenderGate({ settleMs: 4000, stableNeeded: 2 });
 
   function readRawState() {
     try {
@@ -586,8 +649,32 @@
         method: "PUT",
         credentials: "same-origin",
         headers: await groupsHeaders({ "Content-Type": "application/json" }),
-        body: JSON.stringify({ groups: state.groups }),
+        body: JSON.stringify({
+          groups: state.groups,
+          baseVersion: Number.isFinite(remoteGroupsVersion) ? remoteGroupsVersion : null,
+        }),
       });
+      if (response.status === 409) {
+        var conflict = await response.json().catch(function () {
+          return null;
+        });
+        if (conflict && Number.isFinite(conflict.version)) {
+          remoteGroupsVersion = conflict.version;
+          if (Array.isArray(conflict.groups)) {
+            var merged = MODEL.mergeGroupSets(state.groups, conflict.groups);
+            state = MODEL.normalizeState({
+              version: 1,
+              groups: merged,
+              collapsedOwners: state.collapsedOwners,
+            });
+            if (activeGroupId && !MODEL.groupById(state, activeGroupId)) activeGroupId = null;
+            persistState(false);
+            scheduleSync();
+            scheduleGroupsPush();
+          }
+        }
+        return false;
+      }
       if (!response.ok) return false;
       var data = await response.json();
       if (Number.isFinite(data?.version)) remoteGroupsVersion = data.version;
@@ -629,13 +716,29 @@
       var remoteGroups = Array.isArray(data.groups) ? data.groups : [];
       if (initial) {
         remoteGroupsVersion = data.version;
+        if (remoteGroups.length > 0) {
+          var mergedInitial = MODEL.mergeGroupSets(state.groups, remoteGroups);
+          var remoteState = MODEL.normalizeState({ version: 1, groups: remoteGroups });
+          var nextState = MODEL.normalizeState({
+            version: 1,
+            groups: mergedInitial,
+            collapsedOwners: state.collapsedOwners,
+          });
+          var localAhead =
+            JSON.stringify(nextState.groups) !== JSON.stringify(remoteState.groups);
+          state = nextState;
+          if (activeGroupId && !MODEL.groupById(state, activeGroupId)) activeGroupId = null;
+          persistState(false);
+          scheduleSync();
+          if (localAhead) {
+            pendingInitialGroupsPush = true;
+            await pushGroupsToHost();
+          }
+          return;
+        }
         if (state.groups.length > 0) {
           pendingInitialGroupsPush = true;
           await pushGroupsToHost();
-          return;
-        }
-        if (remoteGroups.length > 0) {
-          adoptRemoteGroups(remoteGroups);
         }
         return;
       }
@@ -2007,7 +2110,9 @@
     sources.forEach(function (source) {
       validKeys[source.key] = true;
     });
-    if (MODEL.pruneOwnerGroups(state, owner, validKeys)) persistState();
+    if (renderGate.observe(owner, sources.length)) {
+      if (MODEL.pruneOwnerGroups(state, owner, validKeys)) persistState();
+    }
 
     var groups = state.groups.filter(function (group) {
       return group.owner === owner && group.members.length >= 2;
